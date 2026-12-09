@@ -1,8 +1,8 @@
 # github.com/jo-hoe/manifest-lib v0.0.0 => ../../libs/manifest-lib
 ## explicit; go 1.26.0
 github.com/jo-hoe/manifest-lib
-# github.com/mmcdole/gofeed v1.5.0
-## explicit; go 1.25.0
+# github.com/mmcdole/gofeed v1.6.0
+## explicit; go 1.26.0
 github.com/mmcdole/gofeed
 github.com/mmcdole/gofeed/atom
 github.com/mmcdole/gofeed/extensions
@@ -12,12 +12,12 @@ github.com/mmcdole/gofeed/rss
 # github.com/mmcdole/goxpp/v2 v2.0.0
 ## explicit; go 1.21
 github.com/mmcdole/goxpp/v2
-# golang.org/x/net v0.59.0
+# golang.org/x/net v0.63.0
 ## explicit; go 1.26.0
 golang.org/x/net/html
 golang.org/x/net/html/atom
 golang.org/x/net/html/charset
-# golang.org/x/text v0.42.0
+# golang.org/x/text v0.44.0
 ## explicit; go 1.26.0
 golang.org/x/text/encoding
 golang.org/x/text/encoding/charmap
