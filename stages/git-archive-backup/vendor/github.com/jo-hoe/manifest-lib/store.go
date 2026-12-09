@@ -88,23 +88,35 @@ func loadLocked(workDir string) (*Manifest, error) {
 // fields from src overwrite the corresponding fields in base, preserving everything
 // else. This allows parallel fan-out chains to each write only their stage's fields
 // without clobbering concurrent writes by other chains.
+//
+// Episodes and podcasts present in src but absent in base are appended so that
+// the first writer (the download stage) can introduce new episodes even when a
+// partial manifest from a previous run already exists on disk.
 func mergeManifest(base, src *Manifest) *Manifest {
-	// Index base episodes by ID for O(1) lookup.
-	type key struct{ feed, id string }
+	// Index base podcasts by feedURL and episodes by ID for O(1) lookup.
 	type epRef struct{ pi, ei int }
-	idx := make(map[string]epRef)
+	epIdx := make(map[string]epRef)
+	podIdx := make(map[string]int)
 	for pi := range base.Podcasts {
+		podIdx[base.Podcasts[pi].FeedURL] = pi
 		for ei := range base.Podcasts[pi].Episodes {
 			ep := &base.Podcasts[pi].Episodes[ei]
-			idx[ep.ID] = epRef{pi, ei}
+			epIdx[ep.ID] = epRef{pi, ei}
 		}
 	}
 
 	for _, srcPod := range src.Podcasts {
+		basePodIdx, podExists := podIdx[srcPod.FeedURL]
+		if !podExists {
+			// Podcast not in base — append the whole podcast including all its episodes.
+			base.Podcasts = append(base.Podcasts, srcPod)
+			continue
+		}
 		for _, srcEp := range srcPod.Episodes {
-			ref, ok := idx[srcEp.ID]
+			ref, ok := epIdx[srcEp.ID]
 			if !ok {
-				// Episode not in base — shouldn't happen in normal usage, skip.
+				// Episode not in base — append it to the matching podcast.
+				base.Podcasts[basePodIdx].Episodes = append(base.Podcasts[basePodIdx].Episodes, srcEp)
 				continue
 			}
 			dst := &base.Podcasts[ref.pi].Episodes[ref.ei]
