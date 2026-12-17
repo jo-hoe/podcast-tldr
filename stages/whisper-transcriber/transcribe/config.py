@@ -16,6 +16,8 @@ from typing import Any
 
 import contextlib
 
+import yaml
+
 ENV_CONFIG_PATH = "CONFIG_PATH"
 # Runtime override for maxParallelEpisodes — set via k8s/Argo without changing the ConfigMap.
 ENV_MAX_PARALLEL_EPISODES = "WHISPER_MAX_PARALLEL_EPISODES"
