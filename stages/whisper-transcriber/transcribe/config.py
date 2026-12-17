@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import yaml
+import contextlib
 
 ENV_CONFIG_PATH = "CONFIG_PATH"
 # Runtime override for maxParallelEpisodes — set via k8s/Argo without changing the ConfigMap.
@@ -102,10 +102,8 @@ def _from_mapping(data: dict[str, Any]) -> Config:
     # Allow WHISPER_MAX_PARALLEL_EPISODES env var to override config (e.g. from Argo parameter).
     env_parallel = os.environ.get(ENV_MAX_PARALLEL_EPISODES, "").strip()
     if env_parallel:
-        try:
+        with contextlib.suppress(ValueError):
             cfg.max_parallel_episodes = int(env_parallel)
-        except ValueError:
-            pass
     return cfg
 
 
