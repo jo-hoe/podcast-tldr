@@ -9,6 +9,7 @@ against the current working directory.
 
 from __future__ import annotations
 
+import contextlib
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -102,10 +103,8 @@ def _from_mapping(data: dict[str, Any]) -> Config:
     # Allow WHISPER_MAX_PARALLEL_EPISODES env var to override config (e.g. from Argo parameter).
     env_parallel = os.environ.get(ENV_MAX_PARALLEL_EPISODES, "").strip()
     if env_parallel:
-        try:
+        with contextlib.suppress(ValueError):
             cfg.max_parallel_episodes = int(env_parallel)
-        except ValueError:
-            pass
     return cfg
 
 
